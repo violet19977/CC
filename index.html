@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>我的小猫</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #ffe8f0 0%, #fff7e8 55%, #dff5ff 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 720px;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 32px;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 20px 60px rgba(120, 80, 100, 0.18);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #5a3b4a;
+      margin-bottom: 12px;
+    }
+
+    .status {
+      width: 100%;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #6b4d5b;
+    }
+
+    .status-item span {
+      width: 58px;
+      flex-shrink: 0;
+    }
+
+    .bar {
+      flex: 1;
+      height: 12px;
+      background: rgba(120, 90, 110, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: 80%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .hunger { background: #ff9f43; }
+    .mood { background: #ff6b9d; }
+    .clean { background: #4dabf7; }
+    .energy { background: #69db7c; }
+
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      min-height: 330px;
+    }
+
+    .cat {
+      width: 250px;
+      height: 330px;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      animation: breathe 2.4s ease-in-out infinite;
+      transform-origin: bottom center;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(70, 50, 40, 0.22);
+      background: #d8c4b0;
+    }
+
+    .cat img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      pointer-events: none;
+    }
+
+    .cat.hit {
+      animation: shake 0.55s ease-in-out;
+    }
+
+    .cat.sleeping {
+      animation: sleep 3s ease-in-out infinite;
+      filter: brightness(0.82) saturate(0.85);
+    }
+
+    .cat.eating {
+      animation: eat 0.6s ease-in-out 3;
+    }
+
+    .cat.bathing {
+      animation: bath 0.7s ease-in-out 4;
+    }
+
+    .bubble {
+      position: absolute;
+      top: 12px;
+      right: 8px;
+      max-width: 180px;
+      padding: 10px 14px;
+      background: white;
+      color: #5a3b4a;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(120, 80, 100, 0.16);
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(8px) scale(0.9);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #5a3b4a;
+      background: white;
+      box-shadow: 0 8px 20px rgba(120, 80, 100, 0.12);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .reset {
+      margin-top: 14px;
+      width: 100%;
+      background: #f1f3f5;
+      color: #7a6b73;
+      box-shadow: none;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      20% { transform: translateX(-10px) rotate(-4deg); }
+      40% { transform: translateX(9px) rotate(4deg); }
+      60% { transform: translateX(-7px) rotate(-2deg); }
+      80% { transform: translateX(5px) rotate(2deg); }
+    }
+
+    @keyframes sleep {
+      0%, 100% { transform: scale(1) rotate(-2deg); }
+      50% { transform: scale(1.025) rotate(2deg); }
+    }
+
+    @keyframes eat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px) scale(1.02); }
+    }
+
+    @keyframes bath {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-4deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    @media (max-height: 700px) {
+      .app {
+        min-height: auto;
+        padding-top: 16px;
+      }
+
+      .stage {
+        min-height: 260px;
+      }
+
+      .cat {
+        width: 205px;
+        height: 273px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>我的小猫</h1>
+
+    <section class="status">
+      <div class="status-item">
+        <span>饥饿</span>
+        <div class="bar"><i id="hungerBar" class="hunger"></i></div>
+      </div>
+      <div class="status-item">
+        <span>心情</span>
+        <div class="bar"><i id="moodBar" class="mood"></i></div>
+      </div>
+      <div class="status-item">
+        <span>清洁</span>
+        <div class="bar"><i id="cleanBar" class="clean"></i></div>
+      </div>
+      <div class="status-item">
+        <span>体力</span>
+        <div class="bar"><i id="energyBar" class="energy"></i></div>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="bubble" id="bubble">你好呀</div>
+
+      <div class="cat" id="cat" aria-label="可点击的小猫">
+        <img src="cat.png" alt="我的小猫" />
+      </div>
+    </section>
+
+    <section class="actions">
+      <button id="feedBtn">喂食</button>
+      <button id="waterBtn">喝水</button>
+      <button id="bathBtn">洗澡</button>
+      <button id="sleepBtn">睡觉</button>
+    </section>
+
+    <button class="reset" id="resetBtn">重置状态</button>
+  </main>
+
+  <script>
+    const cat = document.getElementById("cat");
+    const bubble = document.getElementById("bubble");
+
+    const bars = {
+      hunger: document.getElementById("hungerBar"),
+      mood: document.getElementById("moodBar"),
+      clean: document.getElementById("cleanBar"),
+      energy: document.getElementById("energyBar")
+    };
+
+    const defaultState = {
+      hunger: 80,
+      mood: 90,
+      clean: 75,
+      energy: 85,
+      sleeping: false
+    };
+
+    let state = loadState();
+    let bubbleTimer = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("cat-state");
+        if (saved) {
+          return { ...defaultState, ...JSON.parse(saved) };
+        }
+      } catch (error) {
+        console.log("读取存档失败", error);
+      }
+      return { ...defaultState };
+    }
+
+    function saveState() {
+      localStorage.setItem("cat-state", JSON.stringify(state));
+    }
+
+    function clamp(value) {
+      return Math.max(0, Math.min(100, value));
+    }
+
+    function render() {
+      bars.hunger.style.width = state.hunger + "%";
+      bars.mood.style.width = state.mood + "%";
+      bars.clean.style.width = state.clean + "%";
+      bars.energy.style.width = state.energy + "%";
+
+      cat.classList.toggle("sleeping", state.sleeping);
+    }
+
+    function showBubble(text) {
+      bubble.textContent = text;
+      bubble.classList.add("show");
+
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        bubble.classList.remove("show");
+      }, 1800);
+    }
+
+    function playClass(className, duration = 800) {
+      cat.classList.remove(className);
+      void cat.offsetWidth;
+      cat.classList.add(className);
+
+      setTimeout(() => {
+        cat.classList.remove(className);
+      }, duration);
+    }
+
+    function updateState(changes) {
+      Object.keys(changes).forEach((key) => {
+        if (typeof state[key] === "number") {
+          state[key] = clamp(state[key] + changes[key]);
+        } else {
+          state[key] = changes[key];
+        }
+      });
+
+      saveState();
+      render();
+    }
+
+    cat.addEventListener("click", () => {
+      if (state.sleeping) {
+        showBubble("嘘，我在睡觉");
+        return;
+      }
+
+      playClass("hit", 550);
+      updateState({ mood: 3 });
+      showBubble("哎呀，别戳我");
+    });
+
+    document.getElementById("feedBtn").addEventListener("click", () => {
+      if (state.sleeping) {
+        showBubble("睡醒再吃吧");
+        return;
+      }
+
+      playClass("eating", 1800);
+      updateState({ hunger: 15, mood: 5, clean: -3 });
+      showBubble("好吃，谢谢主人");
+    });
+
+    document.getElementById("waterBtn").addEventListener("click", () => {
+      if (state.sleeping) {
+        showBubble("我还没睡醒");
+        return;
+      }
+
+      playClass("eating", 1200);
+      updateState({ hunger: 5, mood: 2 });
+      showBubble("咕嘟咕嘟");
+    });
+
+    document.getElementById("bathBtn").addEventListener("click", () => {
+      if (state.sleeping) {
+        showBubble("洗澡会吵醒我");
+        return;
+      }
+
+      playClass("bathing", 2800);
+      updateState({ clean: 25, mood: -3 });
+      showBubble("我不太喜欢水");
+    });
+
+    document.getElementById("sleepBtn").addEventListener("click", () => {
+      state.sleeping = !state.sleeping;
+
+      if (state.sleeping) {
+        showBubble("晚安，我先睡一会儿");
+      } else {
+        showBubble("我醒啦");
+        updateState({ energy: 10 });
+      }
+
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = { ...defaultState };
+      saveState();
+      render();
+      showBubble("状态已经重置");
+    });
+
+    setInterval(() => {
+      if (!state.sleeping) {
+        state.hunger = clamp(state.hunger - 1);
+        state.clean = clamp(state.clean - 1);
+        state.energy = clamp(state.energy - 1);
+
+        if (state.hunger < 25 || state.clean < 25 || state.energy < 25) {
+          state.mood = clamp(state.mood - 1);
+        }
+      } else {
+        state.energy = clamp(state.energy + 2);
+      }
+
+      saveState();
+      render();
+    }, 8000);
+
+    render();
+  </script>
+</body>
+</html>
